@@ -1,8 +1,0 @@
-2025-09-17 16:15:04 - simple_face_database - INFO - Loading known faces from folder...
-2025-09-17 16:15:04 - simple_face_database - INFO - Face templates cache saved
-2025-09-17 16:15:04 - simple_face_database - INFO - Successfully loaded 0 known faces
-2025-09-17 16:15:04 - simple_face_database - INFO - Simple face database initialized with 0 people
-2025-09-17 16:15:04 - simple_face_recognition - INFO - Simple Face Recognition System initialized
-2025-09-17 16:15:04 - simple_face_recognition - INFO - Starting live face recognition from source: 0
-2025-09-17 16:15:06 - simple_face_recognition - ERROR - Failed to send notification: 'NotificationSystem' object has no attribute 'send_notification'
-2025-09-17 16:15:37 - simple_face_recognition - ERROR - Failed to send notification: 'NotificationSystem' object has no attribute 'send_notification'
