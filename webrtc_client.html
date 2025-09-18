@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebRTC Motion Detection Client</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .video-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        video {
+            width: 320px;
+            height: 240px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: #000;
+        }
+        
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            margin: 5px;
+            font-size: 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        button.primary {
+            background: linear-gradient(45deg, #FF6B6B, #FF8E53);
+            color: white;
+        }
+        
+        button.secondary {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            color: white;
+        }
+        
+        button.danger {
+            background: linear-gradient(45deg, #FF416C, #FF4B2B);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            border-left: 5px solid #4ECDC4;
+        }
+        
+        .status.error {
+            border-left-color: #FF416C;
+            background: rgba(255, 65, 108, 0.1);
+        }
+        
+        .status.success {
+            border-left-color: #4ECDC4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+        
+        .logs {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        
+        .log-info { background: rgba(78, 205, 196, 0.2); }
+        .log-warning { background: rgba(255, 193, 7, 0.2); }
+        .log-error { background: rgba(255, 65, 108, 0.2); }
+        
+        .config-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .config-section h3 {
+            margin-top: 0;
+            color: #4ECDC4;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        input::placeholder, textarea::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4ECDC4;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 WebRTC Motion Detection System</h1>
+        
+        <div class="config-section">
+            <h3>📡 Connection Configuration</h3>
+            <input type="text" id="serverUrl" placeholder="WebSocket Server URL" value="ws://localhost:8765">
+            <textarea id="customSdp" placeholder="Custom SDP Offer (optional - leave empty for auto-generation)" rows="6">
+                
+            </textarea>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="connectionStatus">Disconnected</div>
+                <div class="stat-label">Connection Status</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="frameCount">0</div>
+                <div class="stat-label">Frames Sent</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="motionDetected">0</div>
+                <div class="stat-label">Motion Events</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="captureCount">0</div>
+                <div class="stat-label">Images Captured</div>
+            </div>
+        </div>
+        
+        <div class="video-container">
+            <div>
+                <h3>📹 Local Camera</h3>
+                <video id="localVideo" autoplay muted playsinline></video>
+            </div>
+            <div>
+                <h3>🔍 Motion Detection View</h3>
+                <video id="remoteVideo" autoplay playsinline></video>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="primary" onclick="startCamera()">📷 Start Camera</button>
+            <button class="secondary" onclick="connectToMotionDetection()" id="connectBtn">🔗 Connect to Motion Detection</button>
+            <button class="danger" onclick="stopConnection()">⏹️ Stop Connection</button>
+        </div>
+        
+        <div class="status" id="status">
+            Ready to connect to motion detection system...
+        </div>
+        
+        <div class="config-section">
+            <h3>📊 System Logs</h3>
+            <div class="logs" id="logs"></div>
+        </div>
+    </div>
+
+    <script>
+        // WebRTC Motion Detection Client
+        let localVideo = document.getElementById('localVideo');
+        let remoteVideo = document.getElementById('remoteVideo');
+        let localStream = null;
+        let peerConnection = null;
+        let websocket = null;
+        let frameCount = 0;
+        let motionCount = 0;
+        let captureCount = 0;
+        
+        const servers = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        };
+        
+        // Utility functions
+        function updateStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            log(message, type);
+        }
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEl = document.getElementById('logs');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `[${timestamp}] ${message}`;
+            logEl.appendChild(entry);
+            logEl.scrollTop = logEl.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        function updateStats() {
+            document.getElementById('frameCount').textContent = frameCount;
+            document.getElementById('motionDetected').textContent = motionCount;
+            document.getElementById('captureCount').textContent = captureCount;
+        }
+        
+        function updateConnectionStatus(status) {
+            document.getElementById('connectionStatus').textContent = status;
+            const connectBtn = document.getElementById('connectBtn');
+            
+            if (status === 'Connected') {
+                connectBtn.textContent = '✅ Connected';
+                connectBtn.disabled = true;
+            } else {
+                connectBtn.textContent = '🔗 Connect to Motion Detection';
+                connectBtn.disabled = false;
+            }
+        }
+        
+        // Camera functions
+        async function startCamera() {
+            try {
+                const constraints = {
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        frameRate: { ideal: 30 }
+                    },
+                    audio: false
+                };
+                
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                localVideo.srcObject = localStream;
+                
+                updateStatus('📷 Camera started successfully', 'success');
+                log('Camera permissions granted and stream started');
+                
+                // Start frame counter
+                startFrameCounter();
+                
+            } catch (error) {
+                updateStatus(`❌ Camera error: ${error.message}`, 'error');
+                log(`Camera access failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function startFrameCounter() {
+            setInterval(() => {
+                if (localStream && localStream.active) {
+                    frameCount++;
+                    updateStats();
+                }
+            }, 33); // ~30 FPS
+        }
+        
+        // WebRTC connection functions
+        async function connectToMotionDetection() {
+            if (!localStream) {
+                updateStatus('❌ Please start camera first', 'error');
+                return;
+            }
+            
+            const serverUrl = document.getElementById('serverUrl').value;
+            
+            try {
+                updateStatus('🔗 Connecting to motion detection system...', 'info');
+                
+                // Connect to signaling server
+                websocket = new WebSocket(serverUrl);
+                
+                websocket.onopen = () => {
+                    updateStatus('📡 Connected to signaling server', 'success');
+                    updateConnectionStatus('Connecting');
+                    createPeerConnection();
+                };
+                
+                websocket.onmessage = async (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        await handleSignalingMessage(data);
+                    } catch (error) {
+                        log(`Error parsing message: ${error.message}`, 'error');
+                    }
+                };
+                
+                websocket.onerror = (error) => {
+                    updateStatus('❌ WebSocket connection error', 'error');
+                    log(`WebSocket error: ${error}`, 'error');
+                    updateConnectionStatus('Error');
+                };
+                
+                websocket.onclose = () => {
+                    updateStatus('📡 Disconnected from signaling server', 'warning');
+                    updateConnectionStatus('Disconnected');
+                };
+                
+            } catch (error) {
+                updateStatus(`❌ Connection failed: ${error.message}`, 'error');
+                log(`Connection error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function createPeerConnection() {
+            try {
+                peerConnection = new RTCPeerConnection(servers);
+                
+                // Add local stream tracks
+                localStream.getTracks().forEach(track => {
+                    peerConnection.addTrack(track, localStream);
+                    log(`Added ${track.kind} track to peer connection`);
+                });
+                
+                // Handle remote stream
+                peerConnection.ontrack = (event) => {
+                    log('Received remote track');
+                    remoteVideo.srcObject = event.streams[0];
+                };
+                
+                // Handle connection state changes
+                peerConnection.onconnectionstatechange = () => {
+                    const state = peerConnection.connectionState;
+                    log(`Connection state: ${state}`);
+                    
+                    if (state === 'connected') {
+                        updateStatus('✅ WebRTC connection established!', 'success');
+                        updateConnectionStatus('Connected');
+                    } else if (state === 'failed') {
+                        updateStatus('❌ WebRTC connection failed', 'error');
+                        updateConnectionStatus('Failed');
+                    }
+                };
+                
+                // Create and send SDP offer
+                await createAndSendOffer();
+                
+            } catch (error) {
+                updateStatus(`❌ Peer connection error: ${error.message}`, 'error');
+                log(`Peer connection error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function createAndSendOffer() {
+            try {
+                // Check for custom SDP
+                const customSdp = document.getElementById('customSdp').value.trim();
+                
+                if (customSdp) {
+                    // Use custom SDP offer
+                    log('Using custom SDP offer');
+                    websocket.send(JSON.stringify({
+                        type: 'offer',
+                        sdp: customSdp
+                    }));
+                } else {
+                    // Generate standard WebRTC offer
+                    const offer = await peerConnection.createOffer({
+                        offerToReceiveAudio: false,
+                        offerToReceiveVideo: true
+                    });
+                    
+                    await peerConnection.setLocalDescription(offer);
+                    
+                    log('Created and set local SDP offer');
+                    
+                    // Send to motion detection system
+                    websocket.send(JSON.stringify({
+                        type: 'offer',
+                        sdp: offer.sdp
+                    }));
+                }
+                
+                updateStatus('📤 SDP offer sent to motion detection system', 'info');
+                
+            } catch (error) {
+                updateStatus(`❌ Failed to create offer: ${error.message}`, 'error');
+                log(`Offer creation failed: ${error.message}`, 'error');
+            }
+        }
+        
+        async function handleSignalingMessage(data) {
+            switch (data.type) {
+                case 'answer':
+                    log('Received SDP answer from motion detection system');
+                    
+                    if (data.capabilities) {
+                        log(`System capabilities: Motion=${data.capabilities.motion_detection}, AI=${data.capabilities.ai_detection}`);
+                        log(`Capture interval: ${data.capabilities.capture_interval_minutes} minutes`);
+                    }
+                    
+                    await peerConnection.setRemoteDescription(new RTCSessionDescription({
+                        type: 'answer',
+                        sdp: data.sdp
+                    }));
+                    
+                    updateStatus('✅ Motion detection system ready!', 'success');
+                    break;
+                    
+                case 'motion_detected':
+                    motionCount++;
+                    updateStats();
+                    log(`🔍 Motion detected! Objects: ${data.objects || 0}`, 'warning');
+                    
+                    if (data.captured) {
+                        captureCount++;
+                        updateStats();
+                        log(`📸 Image captured: ${data.filename}`, 'success');
+                    }
+                    break;
+                    
+                case 'error':
+                    updateStatus(`❌ Server error: ${data.message}`, 'error');
+                    log(`Server error: ${data.message}`, 'error');
+                    break;
+                    
+                default:
+                    log(`Unknown message type: ${data.type}`, 'warning');
+            }
+        }
+        
+        function stopConnection() {
+            updateStatus('⏹️ Stopping connection...', 'info');
+            
+            if (peerConnection) {
+                peerConnection.close();
+                peerConnection = null;
+                log('Peer connection closed');
+            }
+            
+            if (websocket) {
+                websocket.close();
+                websocket = null;
+                log('WebSocket connection closed');
+            }
+            
+            if (localStream) {
+                localStream.getTracks().forEach(track => {
+                    track.stop();
+                    log(`Stopped ${track.kind} track`);
+                });
+                localStream = null;
+                localVideo.srcObject = null;
+            }
+            
+            if (remoteVideo.srcObject) {
+                remoteVideo.srcObject = null;
+            }
+            
+            // Reset counters
+            frameCount = 0;
+            motionCount = 0;
+            captureCount = 0;
+            updateStats();
+            updateConnectionStatus('Disconnected');
+            
+            updateStatus('📡 Disconnected from motion detection system', 'info');
+        }
+        
+        // Auto-populate custom SDP example
+        function loadSampleSDP() {
+            const sampleSDP = `v=0
+o=WebRTCClient 123456789 987654321 IN IP4 192.168.1.100
+s=Motion Detection Stream
+t=0 0
+m=video 9 RTP/AVP 96
+c=IN IP4 192.168.1.100
+a=rtpmap:96 H264/90000
+a=fmtp:96 profile-level-id=42e01e
+a=sendrecv
+a=setup:actpass
+a=ice-ufrag:motionuser
+a=ice-pwd:motionpassword123
+a=fingerprint:sha-256 AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99`;
+            
+            document.getElementById('customSdp').value = sampleSDP;
+            log('Sample SDP loaded - you can modify this for your specific setup');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            log('WebRTC Motion Detection Client initialized');
+            updateStats();
+            updateConnectionStatus('Disconnected');
+            
+            // Add sample SDP button
+            const customSdpEl = document.getElementById('customSdp');
+            customSdpEl.addEventListener('focus', () => {
+                if (!customSdpEl.value) {
+                    if (confirm('Load sample SDP offer for testing?')) {
+                        loadSampleSDP();
+                    }
+                }
+            });
+        });
+        
+        // Handle page unload
+        window.addEventListener('beforeunload', () => {
+            stopConnection();
+        });
+    </script>
+</body>
+</html>

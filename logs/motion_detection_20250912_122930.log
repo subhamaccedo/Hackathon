@@ -1,0 +1,2 @@
+2025-09-12 12:29:30 - motion_detection_system - INFO - Initializing Motion Detection System
+2025-09-12 12:29:30 - motion_detection_system - ERROR - Configuration error: Missing required configuration fields: NEST_CAM_URL

@@ -1,0 +1,16 @@
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Processing Android WebRTC SDP offer...
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Created WebRTC session a1ae2b40-2f2d-42b3-aef7-0609b5030f5e for Android device
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Video codecs: ['VP8/90000', 'VP9/90000', 'H264/90000']
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - FlexFEC support: True
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Data channel: False
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Starting video stream simulation for session a1ae2b40-2f2d-42b3-aef7-0609b5030f5e
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Processed 1/300 frames (0.0s elapsed)
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Motion detected at frame 120 (confidence: 0.85)
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Motion detected at frame 150 (confidence: 0.85)
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Processed 151/300 frames (0.0s elapsed)
+2025-09-18 16:21:29 - WebRTCIntegration - INFO - Video stream simulation complete:
+2025-09-18 16:21:29 - WebRTCIntegration - INFO -   Total frames: 300
+2025-09-18 16:21:29 - WebRTCIntegration - INFO -   Motion detections: 51
+2025-09-18 16:21:29 - WebRTCIntegration - INFO -   Motion frames: [100, 101, 102, 103, 104, 105, 106, 107, 108, 109]...
+2025-09-18 16:21:29 - WebRTCIntegration - INFO -   Duration: 0.0 seconds
+2025-09-18 16:21:29 - WebRTCIntegration - INFO -   Avg FPS: 368550.4

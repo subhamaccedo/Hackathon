@@ -1,0 +1,6 @@
+2025-09-18 16:24:38 - advanced_face_detector - INFO - No existing face database found, starting fresh
+2025-09-18 16:24:38 - advanced_face_detector - INFO - Advanced face detector initialized with 0 known faces
+2025-09-18 16:24:38 - sdp_face_system - INFO - SDP Face Detection System initialized
+2025-09-18 16:24:38 - sdp_face_system - INFO - Processing SDP offer for face detection
+2025-09-18 16:24:38 - sdp_face_system - INFO - Starting face detection simulation with webcam
+2025-09-18 16:24:45 - sdp_face_system - ERROR - Error taking snapshot: 'name'

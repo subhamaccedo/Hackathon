@@ -1,0 +1,8 @@
+2025-09-12 14:49:32 - sdp_motion_system - INFO - SDP Motion Detection System initialized
+2025-09-12 14:49:32 - sdp_motion_system - INFO - Processing WebRTC SDP offer
+2025-09-12 14:49:32 - sdp_motion_system - INFO - Started streaming simulation
+2025-09-12 14:49:32 - sdp_motion_system - INFO - SDP answer generated successfully
+2025-09-12 14:49:34 - sdp_motion_system - INFO - Using webcam for WebRTC simulation
+2025-09-12 14:49:34 - sdp_motion_system - INFO - WebRTC motion capture saved: ./data/captures/motion_detected_20250912_144934_703.jpg
+2025-09-12 14:50:09 - sdp_motion_system - INFO - Streaming simulation stopped
+2025-09-12 14:50:09 - sdp_motion_system - INFO - WebRTC streaming stopped

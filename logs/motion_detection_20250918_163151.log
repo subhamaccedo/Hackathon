@@ -1,0 +1,9 @@
+2025-09-18 16:31:51 - advanced_face_detector - INFO - No existing face database found, starting fresh
+2025-09-18 16:31:51 - advanced_face_detector - INFO - Advanced face detector initialized with 0 known faces
+2025-09-18 16:31:51 - sdp_face_system - INFO - SDP Face Detection System initialized
+2025-09-18 16:31:51 - sdp_face_system - INFO - Processing SDP offer for face detection
+2025-09-18 16:31:51 - sdp_face_system - INFO - Starting face detection with Google Nest cam from SDP offer
+2025-09-18 16:31:51 - sdp_face_system - INFO - Using video source from config: 0
+2025-09-18 16:31:53 - sdp_face_system - INFO - Snapshot saved: face_snapshot_auto_20250918_163153_417.jpg
+2025-09-18 16:31:56 - sdp_face_system - INFO - Snapshot saved: face_snapshot_auto_20250918_163156_502.jpg
+2025-09-18 16:31:59 - sdp_face_system - INFO - Snapshot saved: face_snapshot_auto_20250918_163159_608.jpg
